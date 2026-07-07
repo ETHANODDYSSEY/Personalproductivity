@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task_schema.json",
+  "title": "TaskSpec",
+  "description": "Structured task specification produced by S01 intake (see prompt_templates/task_intake_template.md). Consumed by S29 routing and all downstream skills.",
+  "type": "object",
+  "required": ["deliverable", "audience", "constraints", "deadline", "stakes", "ambiguity"],
+  "properties": {
+    "deliverable": { "type": "string", "description": "What exactly is produced." },
+    "audience": { "type": "string", "description": "Who consumes it. 'self' is valid." },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Stated constraints only, verbatim. Never invented."
+    },
+    "deadline": { "type": "string", "description": "Stated deadline or the literal string 'unknown'." },
+    "stakes": { "type": "string", "enum": ["low", "medium", "high"] },
+    "stakes_reason": { "type": "string", "maxLength": 200 },
+    "ambiguity": { "type": "string", "enum": ["low", "medium", "high"] },
+    "ambiguity_what": { "type": "string", "description": "What exactly is unclear; empty string if ambiguity is low." },
+    "missing_info": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Genuinely blocking questions for the user. Non-blocking gaps become assumptions instead."
+    },
+    "assumptions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Reasonable assumptions recorded explicitly so the task can proceed (core design rule 13)."
+    },
+    "source_material_refs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Identifiers of documents/data supplied with the task."
+    }
+  }
+}

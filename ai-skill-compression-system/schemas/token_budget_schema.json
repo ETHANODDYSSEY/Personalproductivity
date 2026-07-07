@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "token_budget_schema.json",
+  "title": "TokenBudget",
+  "description": "Token budget declaration for a task class or a single run. Budgets are planning estimates enforced in-prompt (word caps) and via API max_tokens (hard stop). See TOKEN_EFFICIENCY_RULES.md section 11.",
+  "type": "object",
+  "required": ["task_class", "prompt_budget", "output_budget"],
+  "properties": {
+    "task_class": {
+      "type": "string",
+      "enum": [
+        "classification_routing",
+        "extraction",
+        "rewriting_tone",
+        "drafting",
+        "planning",
+        "analysis",
+        "synthesis",
+        "quality_checking",
+        "other"
+      ]
+    },
+    "prompt_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Max prompt tokens excluding variable source material (which is governed by digest rules instead)."
+    },
+    "output_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Max output tokens; also set as the API max_tokens hard stop."
+    },
+    "source_material_rule": {
+      "type": "string",
+      "description": "Rule for variable context, e.g. 'digest to <=30% of original via S02' or '<=4k tokens at T3'."
+    },
+    "actuals": {
+      "type": "object",
+      "description": "Measured usage from a real run, for calibration and QPT tracking.",
+      "properties": {
+        "prompt_tokens": { "type": "integer" },
+        "output_tokens": { "type": "integer" },
+        "model": { "type": "string" },
+        "date": { "type": "string", "format": "date" }
+      }
+    },
+    "over_budget_action": {
+      "type": "string",
+      "enum": ["compress_context", "split_into_chain", "batch_differently", "escalate_review"],
+      "description": "What to do when actuals exceed budget by >20% (see automation/compression_prompt.md, token-budget enforcer)."
+    }
+  }
+}

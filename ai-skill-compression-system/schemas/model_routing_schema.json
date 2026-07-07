@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model_routing_schema.json",
+  "title": "RoutingDecision",
+  "description": "Output of S29 model routing (see prompt_templates/cheap_model_router_template.md and MODEL_ROUTING_MATRIX.md). Any present escalation trigger overrides cost-based tier selection.",
+  "type": "object",
+  "required": ["tier", "skill", "triggers"],
+  "properties": {
+    "tier": {
+      "type": "string",
+      "enum": ["T1", "T2", "T3", "T4", "T5"],
+      "description": "Assigned model tier for the task (or for the judgement steps, when routing to a chain)."
+    },
+    "skill": {
+      "type": "string",
+      "description": "Registry skill ID (S01-S30) or chain name (e.g. 'decision_making_chain')."
+    },
+    "triggers": {
+      "type": "array",
+      "description": "Escalation triggers detected. Empty array = none. Any entry forces the tier stated in MODEL_ROUTING_MATRIX.md.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "high_ambiguity",
+          "high_consequence",
+          "complex_reasoning",
+          "legal_medical_financial_safety",
+          "citations_needed",
+          "multi_document_synthesis",
+          "coding_architecture",
+          "repeated_failure",
+          "contradictory_requirements",
+          "missing_context",
+          "unclear"
+        ]
+      }
+    },
+    "fallback_used": {
+      "type": "boolean",
+      "description": "True when the router could not classify the task and applied the default (T1 + S01 + 'unclear')."
+    },
+    "quality_check_required": {
+      "type": "boolean",
+      "description": "True whenever the task runs below its skill's best tier, or the tier is T3-T5 and the output is user-facing."
+    },
+    "note": { "type": "string", "maxLength": 200 }
+  }
+}

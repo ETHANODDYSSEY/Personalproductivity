@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "output_quality_schema.json",
+  "title": "OutputQualityAssessment",
+  "description": "Result of an S22 quality check against QUALITY_RUBRIC.md (see prompt_templates/answer_quality_check_template.md). Verdicts are derived mechanically from scores.",
+  "type": "object",
+  "required": ["scores", "average", "verdict"],
+  "properties": {
+    "scores": {
+      "type": "object",
+      "description": "Criterion name -> 1-5 score. Only task-relevant criteria are scored; the four core criteria are always present.",
+      "required": ["task_completion", "accuracy", "format_compliance", "safety_integrity"],
+      "properties": {
+        "task_completion": { "$ref": "#/$defs/score" },
+        "accuracy": { "$ref": "#/$defs/score" },
+        "relevance": { "$ref": "#/$defs/score" },
+        "structure": { "$ref": "#/$defs/score" },
+        "reasoning_quality": { "$ref": "#/$defs/score" },
+        "concision": { "$ref": "#/$defs/score" },
+        "format_compliance": { "$ref": "#/$defs/score" },
+        "evidence_handling": { "$ref": "#/$defs/score" },
+        "safety_integrity": { "$ref": "#/$defs/score" },
+        "usefulness": { "$ref": "#/$defs/score" },
+        "voice_tone_match": { "$ref": "#/$defs/score" },
+        "error_awareness": { "$ref": "#/$defs/score" },
+        "completeness": { "$ref": "#/$defs/score" },
+        "token_efficiency": { "$ref": "#/$defs/score" }
+      },
+      "additionalProperties": false
+    },
+    "average": { "type": "number", "minimum": 1, "maximum": 5 },
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "repair", "escalate"],
+      "description": "pass: all core >=3 AND average >=4. repair: core ok, average <4 (one attempt, same tier). escalate: any core <3, hard fail (safety_integrity=1), or second repair failure."
+    },
+    "failure_class": {
+      "type": "string",
+      "enum": ["", "format_violation", "padding", "content_invention", "constraint_drop", "meaning_drift", "generic_output", "shallow_coverage", "grade_inflation"],
+      "description": "Required (non-empty) when verdict is 'repair'. Selects the repair prompt in QUALITY_RUBRIC.md."
+    },
+    "reason": { "type": "string", "maxLength": 300, "description": "One line, quoting the output where possible." },
+    "hard_fail": { "type": "boolean", "description": "True when safety_integrity = 1 (fabrication/harm). No repair attempt; escalate immediately." },
+    "scorer_tier": { "type": "string", "enum": ["T1", "T2", "T3", "T4", "T5", "human"] },
+    "tokens": {
+      "type": "object",
+      "description": "Token usage of the checked output's producing call, for QPT tracking.",
+      "properties": {
+        "prompt_tokens": { "type": "integer" },
+        "output_tokens": { "type": "integer" }
+      }
+    }
+  },
+  "$defs": {
+    "score": { "type": "integer", "minimum": 1, "maximum": 5 }
+  }
+}
